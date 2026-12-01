@@ -1,0 +1,27 @@
+Read 
+
+```cpp
+// C++ code
+//
+const int enc_pin = 2;
+
+unsigned long ticks = 0;
+void setup()
+{
+  Serial.begin(9600);
+  pinMode(enc_pin, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(enc_pin), countTicks, CHANGE);
+}
+
+void loop() {
+  Serial.println(ticks);
+  delay(100);
+}
+
+void countTicks() {
+  ticks++;
+}
+
+//V1 MPH gauge 1.5" wheel and 9 pulses per revolution
+float mph = ((float)tickCount / 9.0) * (1.5 * PI) / (17.6 * elapsedSeconds);
+'''
