@@ -1,0 +1,51 @@
+const int enc_pin = 2;
+const float Tire_D = 16.4;
+const int ENCODER_PPR = 360;
+const unsigned long SAMPLE_WINDOW_US = 100000;
+
+const float CIRCUMFERENCE_INCHES = 3.14159 * Tire_D;
+const float INCHES_PER_TICK = CIRCUMFERENCE_INCHES / ENCODER_PPR;
+const float INCH_PER_SEC_TO_MPH = 0.0568182;
+
+volatile unsigned long ticks = 0;
+unsigned long lastCheckTime = 0;
+unsigned long myTime = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(enc_pin, INPUT_PULLUP);
+
+  attachInterrupt(digitalPinToInterrupt(enc_pin), countTicks, RISING);
+
+  lastCheckTime = micros();
+}
+
+void loop() {
+  myTime = micros();
+  unsigned long interval = myTime - lastCheckTime;
+
+  if (interval >= SAMPLE_WINDOW_US) {
+    noInterrupts();
+    unsigned long currentTicks = ticks;
+    ticks = 0;
+    interrupts();
+
+    lastCheckTime = myTime;
+
+    float sec = interval / 1000000.0;
+    float ticksPerSecond = currentTicks / sec;
+    float mph = ticksPerSecond * INCHES_PER_TICK * INCH_PER_SEC_TO_MPH;
+
+    Serial.print("Ticks: ");
+    Serial.print(currentTicks);
+    Serial.print(" | Interval (s): ");
+    Serial.print(sec, 3);
+    Serial.print(" | Speed: ");
+    Serial.print(mph, 1);
+    Serial.println(" MPH");
+  }
+}
+
+void countTicks() {
+  ticks++;
+}
